@@ -1,0 +1,55 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "windows"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Enum untuk Role User
+enum Role {
+  SUPER_ADMIN
+  OWNER
+  SURVEYOR
+}
+
+// 2. Enum untuk Status Laundry
+enum Status {
+  AVAILABLE 
+  TAKEN     
+}
+
+// 3. TABEL USER (INI YANG KEMARIN HILANG)
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(SURVEYOR)
+  companyId String?
+  createdAt DateTime @default(now())
+  
+}
+
+// 4. TABEL LAUNDRY
+model Laundry {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  latitude  Float
+  longitude Float
+  
+  // Data Kriteria TOPSIS
+  c1_jiwa   Int
+  c2_akses  Int
+  c3_visib  Int
+  c4_sewa   Int
+  c5_saing  Int
+  
+  // Fitur Tambahan
+  images    String[]  @default([])
+  status    Status   @default(AVAILABLE)
+  
+  createdAt DateTime @default(now())
+}
